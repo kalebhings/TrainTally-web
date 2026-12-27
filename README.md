@@ -59,28 +59,23 @@ The scoring/domain logic is intentionally kept separate from React so that game 
 
 ## Project Structure
 
-The project is organized around configuration, domain logic, and presentation.
-
 ```text
+public/data/          Game versions, bonuses and route tables (JSON)
 src/
-├── components/
-├── config/
-├── domain/
-│   ├── game-version.ts
-│   └── scoring/
-│       ├── bonus/
-│       ├── bonus-resolution/
-│       ├── game/
-│       ├── meeple/
-│       ├── player/
-│       ├── route/
-│       └── ticket/
-├── storage/
-├── App.tsx
-└── main.tsx
+├── config/           Loads and validates the game data
+├── domain/           Game setup and rules, independent of React
+│   ├── score-entry/  Values entered while scoring
+│   └── scoring/      The scoring engine
+├── components/       Shared UI
+└── screens/          Full screens
 ```
 
 Game-specific configuration is stored separately from the scoring algorithms so that different Ticket to Ride versions can share the same scoring engine where possible.
+
+More detail:
+
+- [Architecture](docs/architecture.md): how the project fits together and where to find things
+- [Adding a version](docs/adding-a-version.md): what's involved in adding a game or expansion
 
 ## Development
 
