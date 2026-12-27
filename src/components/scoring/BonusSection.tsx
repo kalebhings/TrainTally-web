@@ -20,9 +20,9 @@ import {
   toggleId,
 } from '../../domain/score-entry/score-entry'
 import {
-  autoMostCompletedTicketsWinners,
+  autoMostWinners,
   bonusCountLimit,
-  completedTicketCount,
+  comparedValue,
 } from '../../domain/score-entry/score-game'
 import { calculateMeepleScores } from '../../domain/scoring/meeple/calculate-meeple-scores'
 import { capitalize, formatPoints, playerColorHex } from '../display'
@@ -245,6 +245,18 @@ function BonusRow({
   )
 }
 
+// Follows the player's number, e.g. "12 trains left".
+function comparedValueLabel(bonus: SimpleBonus): string {
+  switch (bonus.entryMode) {
+    case 'mostTrainsLeft':
+      return 'trains left'
+    case 'mostRoutesOfLength':
+      return 'claimed'
+    default:
+      return 'completed'
+  }
+}
+
 interface SimpleBonusControlProps {
   bonus: SimpleBonus
   points: number
@@ -295,17 +307,19 @@ function SimpleBonusControl({
       )
     }
 
-    case 'mostCompletedTickets': {
+    case 'mostCompletedTickets':
+    case 'mostRoutesOfLength':
+    case 'mostTrainsLeft': {
       const override = entry.awardOverrides[bonus.id]
       const winners =
         override ??
-        autoMostCompletedTicketsWinners(bonus, players, entry)
+        autoMostWinners(bonus, players, entry)
       const awarded = winners.includes(playerId)
 
       return (
         <BonusRow
           title={bonus.displayName}
-          description={`${bonus.description}. ${completedTicketCount(playerEntry)} completed.`}
+          description={`${bonus.description}. ${comparedValue(bonus, playerEntry, entry.limits)} ${comparedValueLabel(bonus)}.`}
           points={points}
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -349,6 +363,40 @@ function SimpleBonusControl({
               >
                 Reset to auto
               </button>
+            )}
+          </div>
+        </BonusRow>
+      )
+    }
+
+    case 'mostEntered': {
+      const count = comparedValue(bonus, playerEntry, entry.limits)
+
+      return (
+        <BonusRow
+          title={bonus.displayName}
+          description={`${bonus.description}. Enter this player's count.`}
+          points={points}
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <Stepper
+              label={bonus.displayName}
+              value={count}
+              max={bonusCountLimit(bonus)}
+              onChange={(delta) =>
+                dispatch({
+                  type: 'setBonusCount',
+                  playerId,
+                  bonusId: bonus.id,
+                  count: count + delta,
+                })
+              }
+            />
+
+            {points > 0 && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                Most · {formatPoints(points)}
+              </span>
             )}
           </div>
         </BonusRow>

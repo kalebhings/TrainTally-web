@@ -1,0 +1,33 @@
+{
+  "id": "northern_lights",
+  "displayName": "Northern Lights",
+  "minPlayers": 2,
+  "maxPlayers": 5,
+  "trainCarsPerPlayer": 40,
+  "stationsPerPlayer": null,
+  "playerColors": ["purple", "red", "white", "yellow", "black"],
+  "routeScoring": "standard_1-5",
+  "features": {
+    "hasStations": false,
+    "hasMeeples": false,
+    "hasFerries": true,
+    "hasShips": false,
+    "routesCanScoreForOthers": false
+  },
+  "bonuses": [
+    "call_of_the_wild",
+    "capital_investment",
+    "cost_efficiency",
+    "small_step_strategist",
+    "nordic_express",
+    "local_network",
+    "international_tycoon",
+    "polar_express",
+    "snowplow_award",
+    "ferry_master",
+    "wild_west"
+  ],
+  "bonusSelectionCount": 4,
+  "tiebreakers": ["completedTickets", "bonusesWon"],
+  "meepleConfig": null
+}

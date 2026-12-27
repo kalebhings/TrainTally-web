@@ -1,14 +1,15 @@
 import type { SimpleBonus } from '../bonus/bonuses'
 import type {
   PlayerBonusInputs,
-  PlayerCompletedTicketCount,
+  PlayerComparedValue,
 } from './bonus-resolution'
 
 import { resolveManualBonus } from './resolve-manual-bonus'
 
-export function resolveGlobetrotter(
+// Awards every player tied for the highest value, or the override if given.
+export function resolveMostBonus(
   bonus: SimpleBonus,
-  players: PlayerCompletedTicketCount[],
+  players: PlayerComparedValue[],
   overridePlayerIds?: string[],
 ): PlayerBonusInputs[] {
   const playerIds = players.map((player) => player.playerId)
@@ -25,17 +26,17 @@ export function resolveGlobetrotter(
     return []
   }
 
-  const highestCompletedTicketCount = Math.max(
-    ...players.map((player) => player.completedTicketCount),
+  const highestValue = Math.max(
+    ...players.map((player) => player.value),
   )
 
-  // Nobody earns "most completed" with zero completed tickets.
+  // Nobody earns a "most" bonus with zero.
   const awardedPlayerIds =
-    highestCompletedTicketCount > 0
+    highestValue > 0
       ? players
           .filter(
             (player) =>
-              player.completedTicketCount === highestCompletedTicketCount,
+              player.value === highestValue,
           )
           .map((player) => player.playerId)
       : []

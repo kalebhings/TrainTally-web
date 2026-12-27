@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ScoredPlayer } from './game'
-import { calculateStandings } from './calculate-standings'
+import { calculateStandings, decidingTiebreakers } from './calculate-standings'
 
 describe('calculateStandings', () => {
   const createScoredPlayer = (
@@ -90,6 +90,82 @@ describe('calculateStandings', () => {
       2,
       5,
     ])
+  })
+
+  describe('tiebreakers', () => {
+    const tiebreakers = ['completedTickets', 'bonusesWon'] as const
+
+    function tiedPlayer(
+      name: string,
+      completed: number,
+      bonusesWon: number,
+      total = 50,
+    ): ScoredPlayer {
+      const scored = createScoredPlayer(name, name, total)
+
+      return {
+        ...scored,
+        player: {
+          ...scored.player,
+          destinationTickets: [
+            ...Array.from({ length: completed }, () => ({
+              points: 5,
+              completed: true,
+            })),
+            { points: 5, completed: false },
+          ],
+        },
+        bonuses: [
+          ...Array.from({ length: bonusesWon }, (_, index) => ({
+            bonusId: `won-${index}`,
+            score: 7,
+          })),
+          { bonusId: 'lost', score: 0 },
+        ],
+      }
+    }
+
+    function rank(players: ScoredPlayer[], rules = [...tiebreakers]) {
+      const standings = calculateStandings(players, rules)
+
+      return {
+        ranks: standings.map(({ player, rank }) => [player.name, rank]),
+        deciding: decidingTiebreakers(standings, rules),
+      }
+    }
+
+    it('uses completed tickets before bonuses won', () => {
+      expect(rank([tiedPlayer('Ann', 1, 4), tiedPlayer('Bob', 2, 0)])).toEqual({
+        ranks: [['Bob', 1], ['Ann', 2]],
+        deciding: ['completedTickets'],
+      })
+    })
+
+    it('uses bonuses won when tickets are also tied', () => {
+      expect(rank([tiedPlayer('Ann', 2, 1), tiedPlayer('Bob', 2, 2)])).toEqual({
+        ranks: [['Bob', 1], ['Ann', 2]],
+        deciding: ['bonusesWon'],
+      })
+    })
+
+    it('shares the rank when every tiebreaker is tied', () => {
+      expect(rank([tiedPlayer('Bob', 2, 1), tiedPlayer('Ann', 2, 1)])).toEqual({
+        ranks: [['Ann', 1], ['Bob', 1]],
+        deciding: [],
+      })
+    })
+
+    it('never outranks a higher score', () => {
+      expect(
+        rank([tiedPlayer('Ann', 9, 4), tiedPlayer('Bob', 0, 0, 51)]),
+      ).toEqual({ ranks: [['Bob', 1], ['Ann', 2]], deciding: [] })
+    })
+
+    it('is ignored by versions without tiebreakers', () => {
+      expect(
+        rank([tiedPlayer('Ann', 1, 0), tiedPlayer('Bob', 2, 2)], []),
+      ).toEqual({ ranks: [['Ann', 1], ['Bob', 1]], deciding: [] })
+    })
   })
 
   it('returns an empty array when there are no players', () => {

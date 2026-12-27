@@ -5,9 +5,9 @@ export interface PlayerBonusInputs {
     bonusInputs: BonusScoreInput[]
 }
 
-export interface PlayerCompletedTicketCount {
+export interface PlayerComparedValue {
   playerId: string
-  completedTicketCount: number
+  value: number
 }
 
 export interface PlayerRankedValue {

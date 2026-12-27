@@ -5,6 +5,7 @@ import type { GameVersionIndex } from '../domain/game-version'
 import type { GameSetup } from '../domain/game-setup'
 
 import { loadGameConfig } from '../config/load-game-config'
+import { BonusPicker } from '../components/BonusPicker'
 import { PlayerSetupRow } from '../components/PlayerSetupRow'
 import { Section } from '../components/Section'
 import {
@@ -13,6 +14,7 @@ import {
   hasValidPlayerColors,
   reassignColor,
   reconcilePlayers,
+  selectBonuses,
 } from '../domain/game-setup'
 
 interface NewGameScreenProps {
@@ -53,11 +55,14 @@ export function NewGameScreen({
     ),
   )
 
+  const [pickedBonusIds, setPickedBonusIds] = useState<string[]>([])
+
   const current =
     loadState?.versionId === selectedVersionId ? loadState : null
   const config = current && 'config' in current ? current.config : null
   const loadError = current && 'error' in current ? current.error : null
   const colors = config?.gameVersion.playerColors ?? []
+  const bonusSelectionCount = config?.gameVersion.bonusSelectionCount
 
   useEffect(() => {
     if (!selectedEntry) {
@@ -148,7 +153,9 @@ export function NewGameScreen({
     config !== null &&
     players.length >= minPlayers &&
     players.length <= maxPlayers &&
-    hasValidPlayerColors(players, colors)
+    hasValidPlayerColors(players, colors) &&
+    (bonusSelectionCount === undefined ||
+      pickedBonusIds.length === bonusSelectionCount)
 
   return (
     <main className="mx-auto grid w-full max-w-xl gap-4 pb-24">
@@ -168,9 +175,10 @@ export function NewGameScreen({
         <select
           className="min-h-12 w-full rounded-lg border border-gray-300 bg-white px-3 text-base"
           value={selectedVersionId}
-          onChange={(event) =>
+          onChange={(event) => {
             setSelectedVersionId(event.target.value)
-          }
+            setPickedBonusIds([])
+          }}
         >
           {gameVersionIndex.versions.map((version) => (
             <option key={version.id} value={version.id}>
@@ -233,6 +241,15 @@ export function NewGameScreen({
         </div>
       </Section>
 
+      {config && bonusSelectionCount !== undefined && (
+        <BonusPicker
+          bonuses={config.bonuses}
+          selectedIds={pickedBonusIds}
+          count={bonusSelectionCount}
+          onChange={setPickedBonusIds}
+        />
+      )}
+
       <div className="fixed inset-x-0 bottom-0 border-t border-gray-200 bg-white/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
         <button
           type="button"
@@ -244,7 +261,10 @@ export function NewGameScreen({
             }
 
             onStartGame({
-              config,
+              config:
+                bonusSelectionCount === undefined
+                  ? config
+                  : selectBonuses(config, pickedBonusIds),
               players: finalizePlayers(players),
             })
           }}

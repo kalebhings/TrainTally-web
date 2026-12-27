@@ -43,6 +43,13 @@
       "configFile": "versions/japan.json"
     },
     {
+      "id": "northern_lights",
+      "displayName": "Northern Lights",
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "configFile": "versions/northern-lights.json"
+    },
+    {
       "id": "old_west",
       "displayName": "Old West",
       "minPlayers": 2,

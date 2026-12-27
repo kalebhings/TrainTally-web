@@ -47,7 +47,10 @@ export function calculateCompleteGameScore(
     scoringTable,
   )
 
-  const standings = calculateStandings(scoredPlayers)
+  const standings = calculateStandings(
+    scoredPlayers,
+    input.tiebreakers,
+  )
 
   return {
     scoredPlayers,

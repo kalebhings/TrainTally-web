@@ -41,9 +41,17 @@ describe('game data', () => {
           expect([
             'manualAward',
             'mostCompletedTickets',
+            'mostRoutesOfLength',
+            'mostTrainsLeft',
+            'mostEntered',
             'perPlayerCount',
           ]).toContain(bonus.entryMode)
           expect(typeof bonus.points).toBe('number')
+
+          if (bonus.entryMode === 'mostRoutesOfLength') {
+            expect(typeof bonus.routeLength).toBe('number')
+          }
+
           break
         case 'playerRanked':
           expect(typeof bonus.participationPenalty).toBe('number')
@@ -61,6 +69,19 @@ describe('game data', () => {
       }
     },
   )
+
+  it('validates the bonus selection count and tiebreakers', () => {
+    const version = readData('versions/northern-lights.json') as object
+
+    expect(isGameVersion(version)).toBe(true)
+
+    for (const bonusSelectionCount of [0, 1.5, 12, '4']) {
+      expect(isGameVersion({ ...version, bonusSelectionCount })).toBe(false)
+    }
+
+    expect(isGameVersion({ ...version, tiebreakers: ['coinFlip'] })).toBe(false)
+    expect(isGameVersion({ ...version, tiebreakers: 'bonusesWon' })).toBe(false)
+  })
 
   it('requires the routesCanScoreForOthers flag to be a boolean', () => {
     const italy = readData('versions/italy.json') as Record<string, unknown>
