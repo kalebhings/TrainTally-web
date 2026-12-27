@@ -1,7 +1,14 @@
 import type { GameConfig } from '../domain/game-config'
+import type { Tiebreaker } from '../domain/game-version'
 import type { CompleteGameScoreResult } from '../domain/scoring/game/complete-game-score'
 
 import { formatPoints, playerAccentHex } from '../components/display'
+import { decidingTiebreakers } from '../domain/scoring/game/calculate-standings'
+
+const TIEBREAKER_LABELS: Record<Tiebreaker, string> = {
+  completedTickets: 'most completed tickets',
+  bonusesWon: 'most bonus cards',
+}
 
 interface ResultsScreenProps {
   config: GameConfig
@@ -19,6 +26,11 @@ export function ResultsScreen({
   onHome,
 }: ResultsScreenProps) {
   const winners = result.standings.filter((ranked) => ranked.rank === 1)
+
+  const deciding = decidingTiebreakers(
+    result.standings,
+    config.gameVersion.tiebreakers,
+  )
 
   const bonusNames = new Map(
     config.bonuses.map((bonus) => [bonus.id, bonus.displayName]),
@@ -52,6 +64,15 @@ export function ResultsScreen({
         <p className="mt-1 text-lg tabular-nums opacity-90">
           {winners[0]?.score.total ?? 0} pts
         </p>
+        {deciding.length > 0 && (
+          <p className="mt-1 text-sm opacity-90">
+            Tied on points. Decided by{' '}
+            {deciding
+              .map((tiebreaker) => TIEBREAKER_LABELS[tiebreaker])
+              .join(', then ')}
+            .
+          </p>
+        )}
       </section>
 
       <ol className="grid gap-3">

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SimpleBonus } from '../bonus/bonuses'
-import { resolveGlobetrotter } from './resolve-globetrotter'
+import { resolveMostBonus } from './resolve-most-bonus'
 
-describe('resolveGlobetrotter', () => {
+describe('resolveMostBonus', () => {
   const bonus: SimpleBonus = {
     id: 'globetrotter',
     displayName: 'Globetrotter',
@@ -15,13 +15,13 @@ describe('resolveGlobetrotter', () => {
     maxCount: null,
   }
 
-  it('awards the player with the most completed tickets', () => {
-    const result = resolveGlobetrotter(
+  it('awards the player with the highest value', () => {
+    const result = resolveMostBonus(
       bonus,
       [
-        { playerId: 'player-1', completedTicketCount: 3 },
-        { playerId: 'player-2', completedTicketCount: 6 },
-        { playerId: 'player-3', completedTicketCount: 4 },
+        { playerId: 'player-1', value: 3 },
+        { playerId: 'player-2', value: 6 },
+        { playerId: 'player-3', value: 4 },
       ],
     )
 
@@ -41,13 +41,13 @@ describe('resolveGlobetrotter', () => {
     })
   })
 
-  it('awards all players tied for the highest completed ticket count', () => {
-    const result = resolveGlobetrotter(
+  it('awards all players tied for the highest value', () => {
+    const result = resolveMostBonus(
       bonus,
       [
-        { playerId: 'player-1', completedTicketCount: 5 },
-        { playerId: 'player-2', completedTicketCount: 3 },
-        { playerId: 'player-3', completedTicketCount: 5 },
+        { playerId: 'player-1', value: 5 },
+        { playerId: 'player-2', value: 3 },
+        { playerId: 'player-3', value: 5 },
       ],
     )
 
@@ -68,11 +68,11 @@ describe('resolveGlobetrotter', () => {
   })
 
   it('uses the manual override when supplied', () => {
-    const result = resolveGlobetrotter(
+    const result = resolveMostBonus(
       bonus,
       [
-        { playerId: 'player-1', completedTicketCount: 10 },
-        { playerId: 'player-2', completedTicketCount: 2 },
+        { playerId: 'player-1', value: 10 },
+        { playerId: 'player-2', value: 2 },
       ],
       ['player-2'],
     )
@@ -88,12 +88,12 @@ describe('resolveGlobetrotter', () => {
     })
   })
 
-  it('awards no one when no player has completed a ticket', () => {
-    const result = resolveGlobetrotter(
+  it('awards no one when every value is zero', () => {
+    const result = resolveMostBonus(
       bonus,
       [
-        { playerId: 'player-1', completedTicketCount: 0 },
-        { playerId: 'player-2', completedTicketCount: 0 },
+        { playerId: 'player-1', value: 0 },
+        { playerId: 'player-2', value: 0 },
       ],
     )
 
@@ -104,7 +104,7 @@ describe('resolveGlobetrotter', () => {
   })
 
   it('returns an empty array when there are no players', () => {
-    const result = resolveGlobetrotter(
+    const result = resolveMostBonus(
       bonus,
       [],
     )

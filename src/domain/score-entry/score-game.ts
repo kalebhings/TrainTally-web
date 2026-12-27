@@ -4,11 +4,12 @@ import type { SimpleBonus } from '../scoring/bonus/bonuses'
 import type { PlayerBonusInputs } from '../scoring/bonus-resolution/bonus-resolution'
 import type { CompleteGameScoreResult } from '../scoring/game/complete-game-score'
 import type { Player } from '../scoring/player/player'
+import type { ScoreLimits } from './limits'
 import type { PlayerEntry, ScoreEntry } from './score-entry'
 
 import { mergePlayerBonusInputs } from '../scoring/bonus-resolution/merge-player-bonus-inputs'
-import { resolveGlobetrotter } from '../scoring/bonus-resolution/resolve-globetrotter'
 import { resolveManualBonus } from '../scoring/bonus-resolution/resolve-manual-bonus'
+import { resolveMostBonus } from '../scoring/bonus-resolution/resolve-most-bonus'
 import { resolvePlayerRankedBonus } from '../scoring/bonus-resolution/resolve-player-ranked-bonus'
 import { calculateCompleteGameScore } from '../scoring/game/calculate-complete-game-score'
 import { playerTrainCarsUsed } from './limits'
@@ -82,32 +83,84 @@ function scoringRouteCounts(
   return counts
 }
 
-export function completedTicketCount(entry: PlayerEntry): number {
-  return entry.tickets.filter((ticket) => ticket.completed).length
-}
-
 // Upper bound for a per-player count bonus, or null when unbounded.
 export function bonusCountLimit(bonus: SimpleBonus): number | null {
   return bonus.maxCount
 }
 
-// Who would receive a "most completed tickets" bonus automatically,
-// ignoring any manual override. Used as the starting point when
-// the user switches to overriding it.
-export function autoMostCompletedTicketsWinners(
+// The value players are compared on for a "most X wins" bonus.
+export function comparedValue(
+  bonus: SimpleBonus,
+  player: PlayerEntry,
+  limits: ScoreLimits,
+): number {
+  switch (bonus.entryMode) {
+    case 'mostCompletedTickets': {
+      const maxPoints = bonus.maxTicketPoints ?? Infinity
+
+      return player.tickets.filter(
+        (ticket) => ticket.completed && ticket.points <= maxPoints,
+      ).length
+    }
+
+    case 'mostRoutesOfLength':
+      return bonus.routeLength === undefined
+        ? 0
+        : (player.routeCounts[bonus.routeLength] ?? 0)
+
+    case 'mostTrainsLeft':
+      return Math.max(
+        0,
+        limits.trainCarsPerPlayer - playerTrainCarsUsed(player),
+      )
+
+    case 'mostEntered':
+      return Math.min(
+        player.bonusCounts[bonus.id] ?? 0,
+        bonusCountLimit(bonus) ?? Infinity,
+      )
+
+    default:
+      return 0
+  }
+}
+
+function resolveComparedBonus(
+  bonus: SimpleBonus,
+  players: PlayerSetup[],
+  entry: ScoreEntry,
+  overridePlayerIds?: string[],
+): PlayerBonusInputs[] {
+  const entries = players.map((player) => ({
+    playerId: player.id,
+    playerEntry: entry.players[player.id] ?? createPlayerEntry(),
+  }))
+
+  // Before a player's routes are entered they appear to have every train
+  // left, so hold the award until everyone has some on the board.
+  const notReady =
+    bonus.entryMode === 'mostTrainsLeft' &&
+    entries.some(({ playerEntry }) => playerTrainCarsUsed(playerEntry) === 0)
+
+  return resolveMostBonus(
+    bonus,
+    entries.map(({ playerId, playerEntry }) => ({
+      playerId,
+      value: notReady ? 0 : comparedValue(bonus, playerEntry, entry.limits),
+    })),
+    overridePlayerIds,
+  )
+}
+
+// Who would receive a "most X wins" bonus automatically, ignoring any
+// manual override. Used as the starting point when the user switches
+// to overriding it.
+export function autoMostWinners(
   bonus: SimpleBonus,
   players: PlayerSetup[],
   entry: ScoreEntry,
 ): string[] {
-  return resolveGlobetrotter(
-    bonus,
-    players.map((player) => ({
-      playerId: player.id,
-      completedTicketCount: completedTicketCount(
-        entry.players[player.id] ?? createPlayerEntry(),
-      ),
-    })),
-  )
+  return resolveComparedBonus(bonus, players, entry)
     .filter((result) =>
       result.bonusInputs.some(
         (input) => 'count' in input && input.count > 0,
@@ -133,12 +186,13 @@ function resolveSimpleBonus(
       )
 
     case 'mostCompletedTickets':
-      return resolveGlobetrotter(
+    case 'mostRoutesOfLength':
+    case 'mostTrainsLeft':
+    case 'mostEntered':
+      return resolveComparedBonus(
         bonus,
-        playerIds.map((playerId) => ({
-          playerId,
-          completedTicketCount: completedTicketCount(entryFor(playerId)),
-        })),
+        players,
+        entry,
         entry.awardOverrides[bonus.id],
       )
 
@@ -232,6 +286,7 @@ export function scoreGame(
             counts: entryFor(player.id).meepleCounts,
           }))
         : undefined,
+      tiebreakers: config.gameVersion.tiebreakers,
     },
     config.routeScoringTable,
   )

@@ -11,6 +11,17 @@ export interface GameSetup {
   players: PlayerSetup[]
 }
 
+// Narrows a config to the bonuses in play, keeping the config's order.
+export function selectBonuses(
+  config: GameConfig,
+  bonusIds: string[],
+): GameConfig {
+  return {
+    ...config,
+    bonuses: config.bonuses.filter((bonus) => bonusIds.includes(bonus.id)),
+  }
+}
+
 type RandomFn = () => number
 
 function pickRandom<T>(

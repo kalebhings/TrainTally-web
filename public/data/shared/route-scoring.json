@@ -1,5 +1,12 @@
 {
   "scoringTables": {
+    "standard_1-5": [
+      {"length": 1, "points": 1},
+      {"length": 2, "points": 2},
+      {"length": 3, "points": 4},
+      {"length": 4, "points": 7},
+      {"length": 5, "points": 10}
+    ],
     "standard_1-6": [
       {"length": 1, "points": 1},
       {"length": 2, "points": 2},

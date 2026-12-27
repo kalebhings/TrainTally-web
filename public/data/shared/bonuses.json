@@ -67,6 +67,118 @@
           "17": 56
         }
       }
+    },
+    "call_of_the_wild": {
+      "id": "call_of_the_wild",
+      "displayName": "Call of the Wild",
+      "points": 5,
+      "description": "Most locomotives in hand. Each pair of same-color train cards also counts as one locomotive",
+      "entryMode": "mostEntered",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
+    },
+    "capital_investment": {
+      "id": "capital_investment",
+      "displayName": "Capital Investment",
+      "points": 7,
+      "description": "Most completed tickets to Stockholm, Copenhagen, Oslo, and Helsinki",
+      "entryMode": "mostEntered",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
+    },
+    "cost_efficiency": {
+      "id": "cost_efficiency",
+      "displayName": "Cost Efficiency",
+      "points": 7,
+      "description": "Most plastic trains left",
+      "entryMode": "mostTrainsLeft",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
+    },
+    "small_step_strategist": {
+      "id": "small_step_strategist",
+      "displayName": "Small Step Strategist",
+      "points": 10,
+      "description": "Most claimed one-space routes",
+      "entryMode": "mostRoutesOfLength",
+      "isPerItem": false,
+      "maxCount": null,
+      "routeLength": 1,
+      "scoringType": "simple"
+    },
+    "nordic_express": {
+      "id": "nordic_express",
+      "displayName": "Nordic Express",
+      "points": 10,
+      "description": "Longest continuous path. It may loop and revisit cities, but may use each route only once",
+      "entryMode": "manualAward",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
+    },
+    "local_network": {
+      "id": "local_network",
+      "displayName": "Local Network",
+      "points": 10,
+      "description": "Most completed small tickets (5 points or less)",
+      "entryMode": "mostCompletedTickets",
+      "isPerItem": false,
+      "maxCount": null,
+      "maxTicketPoints": 5,
+      "scoringType": "simple"
+    },
+    "international_tycoon": {
+      "id": "international_tycoon",
+      "displayName": "International Tycoon",
+      "points": 12,
+      "description": "Most different countries connected with routes, out of 9",
+      "entryMode": "mostEntered",
+      "isPerItem": false,
+      "maxCount": 9,
+      "scoringType": "simple"
+    },
+    "polar_express": {
+      "id": "polar_express",
+      "displayName": "Polar Express",
+      "points": 12,
+      "description": "Most completed tickets to at least one city in the Arctic Circle",
+      "entryMode": "mostEntered",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
+    },
+    "snowplow_award": {
+      "id": "snowplow_award",
+      "displayName": "Snowplow Award",
+      "points": 12,
+      "description": "Most routes connecting at least one city in the Arctic Circle",
+      "entryMode": "mostEntered",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
+    },
+    "ferry_master": {
+      "id": "ferry_master",
+      "displayName": "Ferry Master",
+      "points": 12,
+      "description": "Most claimed ferry routes",
+      "entryMode": "mostEntered",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
+    },
+    "wild_west": {
+      "id": "wild_west",
+      "displayName": "Wild West",
+      "points": 7,
+      "description": "Most routes connecting at least one Norwegian city",
+      "entryMode": "mostEntered",
+      "isPerItem": false,
+      "maxCount": null,
+      "scoringType": "simple"
     }
   }
 }
